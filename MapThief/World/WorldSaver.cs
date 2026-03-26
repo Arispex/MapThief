@@ -209,11 +209,10 @@ public static class WorldSaver
     private static void WriteWorldHeader(BinaryWriter bw, WorldInfo info)
     {
         bw.Write(info.WorldName);
-        bw.Write(info.WorldId);              // >=179: worldId before seed
-        bw.Write("");                        // seed
+        bw.Write("");                        // seed（不在 WorldInfo 包中）
         bw.Write(info.WorldGeneratorVersion);
-        bw.Write(info.UniqueId.ToByteArray()); // >=181: 16 bytes
-        bw.Write(info.WorldId);              // worldId again
+        bw.Write(info.UniqueId.ToByteArray()); // 16 bytes
+        bw.Write(info.WorldId);
         bw.Write(0);                         // leftWorld
         bw.Write(info.MaxTilesX * 16);       // rightWorld
         bw.Write(0);                         // topWorld
@@ -230,8 +229,9 @@ public static class WorldSaver
         bw.Write(info.NoTrapsWorld);             // >=266
         bw.Write(info.ZenithWorld);              // >=267
         bw.Write(info.SkyblockWorld);            // >=302
-        bw.Write(false);                         // >=302 (second bool, unknown)
-        bw.Write(false);                         // >=208 (unknown)
+        bw.Write(false);                         // >=302 (second bool)
+        bw.Write(false);                         // unknown bool
+        bw.Write(false);                         // unknown bool
         bw.Write(DateTime.UtcNow.Ticks);     // >=141 creationTime
         bw.Write(DateTime.UtcNow.Ticks);     // >=284 lastPlayed
         bw.Write((byte)info.MoonType);
