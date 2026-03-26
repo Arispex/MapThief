@@ -232,6 +232,7 @@ public static class WorldSaver
         bw.Write(false);                         // >=302 (second bool)
         bw.Write(false);                         // unknown bool
         bw.Write(false);                         // unknown bool
+        bw.Write(false);                         // unknown bool (第 13 个)
         bw.Write(DateTime.UtcNow.Ticks);     // >=141 creationTime
         bw.Write(DateTime.UtcNow.Ticks);     // >=284 lastPlayed
         bw.Write((byte)info.MoonType);
