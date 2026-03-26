@@ -208,8 +208,10 @@ public static class WorldSaver
 
     private static void WriteWorldHeader(BinaryWriter bw, WorldInfo info)
     {
+        // 按 mfwh_LoadHeader (version 319) IL 精确排列，每一行对应一个 ReadXxx 调用
+
         bw.Write(info.WorldName);
-        bw.Write("");                        // seed（不在 WorldInfo 包中）
+        bw.Write("");                        // seed
         bw.Write(info.WorldGeneratorVersion);
         bw.Write(info.UniqueId.ToByteArray()); // 16 bytes
         bw.Write(info.WorldId);
@@ -219,7 +221,10 @@ public static class WorldSaver
         bw.Write(info.MaxTilesY * 16);       // bottomWorld
         bw.Write(info.MaxTilesY);
         bw.Write(info.MaxTilesX);
-        bw.Write((int)info.GameMode);        // >=209
+        // clearWorld() — 无数据
+
+        // >=209: GameMode + world-type bools
+        bw.Write((int)info.GameMode);
         bw.Write(info.DrunkWorld);               // >=222
         bw.Write(info.GetGoodWorld);             // >=227
         bw.Write(info.TenthAnniversaryWorld);    // >=238
@@ -229,14 +234,18 @@ public static class WorldSaver
         bw.Write(info.NoTrapsWorld);             // >=266
         bw.Write(info.ZenithWorld);              // >=267
         bw.Write(info.SkyblockWorld);            // >=302
-        bw.Write(false);                         // >=302 (second bool)
-        bw.Write(false);                         // unknown bool
-        bw.Write(false);                         // unknown bool
-        bw.Write(false);                         // unknown bool (第 13 个)
-        bw.Write(DateTime.UtcNow.Ticks);     // >=141 creationTime
-        bw.Write(DateTime.UtcNow.Ticks);     // >=284 lastPlayed
+        // 共 9 个 bool，无多余
+
+        bw.Write(DateTime.UtcNow.Ticks);        // >=141 creationTime
+        bw.Write(DateTime.UtcNow.Ticks);        // >=284 lastPlayed
         bw.Write((byte)info.MoonType);
-        for (int i = 0; i < 13; i++) bw.Write(0); // treeTopVariation × 13
+
+        // treeX[3] + treeStyle[4] + caveBackX[3] + caveBackStyle[4] = 14 ints
+        bw.Write(0); bw.Write(0); bw.Write(0);              // treeX[0..2]
+        bw.Write(0); bw.Write(0); bw.Write(0); bw.Write(0); // treeStyle[0..3]
+        bw.Write(0); bw.Write(0); bw.Write(0);              // caveBackX[0..2]
+        bw.Write(0); bw.Write(0); bw.Write(0); bw.Write(0); // caveBackStyle[0..3]
+
         bw.Write(info.IceBackStyle);
         bw.Write(info.JungleBackStyle);
         bw.Write(info.HellBackStyle);
@@ -244,14 +253,15 @@ public static class WorldSaver
         bw.Write(info.SpawnTileY);
         bw.Write(info.WorldSurface);
         bw.Write(info.RockLayer);
-        bw.Write(info.Time);                 // tempTime
-        bw.Write(info.DayTime);              // tempDayTime
-        bw.Write(info.MoonPhase);            // tempMoonPhase
-        bw.Write(info.BloodMoon);            // tempBloodMoon
-        bw.Write(info.Eclipse);              // tempEclipse
-        bw.Write(info.SpawnTileX / 2);       // dungeonX (guess)
-        bw.Write((int)(info.RockLayer + 50));// dungeonY (guess)
+        bw.Write(info.Time);                    // tempTime
+        bw.Write(info.DayTime);                 // tempDayTime
+        bw.Write(info.MoonPhase);               // tempMoonPhase
+        bw.Write(info.BloodMoon);               // tempBloodMoon
+        bw.Write(info.Eclipse);                 // tempEclipse
+        bw.Write(info.SpawnTileX / 2);          // dungeonX (guess)
+        bw.Write((int)(info.RockLayer + 50));   // dungeonY (guess)
         bw.Write(info.Crimson);
+
         bw.Write(info.DownedBoss1);
         bw.Write(info.DownedBoss2);
         bw.Write(info.DownedBoss3);
@@ -262,49 +272,60 @@ public static class WorldSaver
         bw.Write(info.DownedMechBossAny);
         bw.Write(info.DownedPlantBoss);
         bw.Write(info.DownedGolemBoss);
-        bw.Write(info.DownedSlimeKing);
-        bw.Write(false); bw.Write(false); bw.Write(false); // saved Goblin/Wizard/Mech (不在 WorldInfo 包中)
+        bw.Write(info.DownedSlimeKing);         // >=118
+
+        bw.Write(false); bw.Write(false); bw.Write(false); // savedGoblin/Wizard/Mech
         bw.Write(info.DownedGoblins);
         bw.Write(info.DownedClown);
         bw.Write(info.DownedFrost);
         bw.Write(info.DownedPirates);
         bw.Write(info.ShadowOrbSmashed);
-        bw.Write(false);                    // spawnMeteor
-        bw.Write((byte)0);                  // shadowOrbCount
-        bw.Write(0);                        // altarCount
+        bw.Write(false);                        // spawnMeteor
+        bw.Write((byte)0);                      // shadowOrbCount
+        bw.Write(0);                            // altarCount
         bw.Write(info.HardMode);
-        bw.Write(false);                    // >=257 afterPartyOfDoom
-        bw.Write(0); bw.Write(0);           // invasionDelay/Size
-        bw.Write((int)info.InvasionType);   // invasionType
-        bw.Write(0.0);                      // invasionX
-        bw.Write(0.0);                      // slimeRainTime
-        bw.Write(info.SundialCooldown);     // sundialCooldown
-        bw.Write(info.Raining);
-        bw.Write(0);                        // tempRainTime
-        bw.Write(info.MaxRain);
+        bw.Write(false);                        // >=257 afterPartyOfDoom
+        bw.Write(0);                            // invasionDelay
+        bw.Write(0);                            // invasionSize
+        bw.Write((int)info.InvasionType);
+        bw.Write(0.0);                          // invasionX
+        bw.Write(0.0);                          // >=118 slimeRainTime
+        bw.Write(info.SundialCooldown);         // >=113 sundialCooldown
+        bw.Write(info.Raining);                 // tempRaining
+        bw.Write(0);                            // tempRainTime
+        bw.Write(info.MaxRain);                 // tempMaxRain
         bw.Write((int)info.OreTierCobalt);
         bw.Write((int)info.OreTierMythril);
         bw.Write((int)info.OreTierAdamantite);
-        for (int i = 0; i < 8; i++) bw.Write((byte)0); // BG styles × 8
+
+        // setBG(0..7)
+        for (int i = 0; i < 8; i++) bw.Write((byte)0);
+
         bw.Write((int)info.CloudBGActive);
         bw.Write((short)info.NumClouds);
         bw.Write(info.WindSpeedTarget);
 
-        bw.Write(0);     // anglerQuestsFinished
-        bw.Write(false); // savedAngler
-        bw.Write(0);     // anglerQuestToday
-        bw.Write(false); // savedStylist
-        bw.Write(false); // savedTaxCollector
-        bw.Write(false); // savedGolfer
-        bw.Write(0);     // invasionSizeStart
-        bw.Write(0);     // cultistDelay
+        // >=95 anglerWhoFinishedToday: int count + count×string
+        bw.Write(0);                            // count=0
 
-        // NPC kill counts（NPCID.Count=293，必须写正确数量否则后续字段偏移）
-        const short npcIdCount = 293;
-        bw.Write(npcIdCount);
-        for (int i = 0; i < npcIdCount; i++) bw.Write(0);
+        bw.Write(false);                        // >=99 savedAngler
+        bw.Write(0);                            // >=101 anglerQuest
+        bw.Write(false);                        // >=104 savedStylist
+        bw.Write(false);                        // >=129 savedTaxCollector
+        bw.Write(false);                        // >=201 savedGolfer
+        bw.Write(0);                            // >=107 invasionSizeStart
+        bw.Write(0);                            // >=108 cultistDelay
 
-        bw.Write(info.FastForwardTimeToDawn);
+        // >=109 BannerSystem.Load: short count + count×int32 killCounts
+        const short bannerMaxTypes = 293;
+        bw.Write(bannerMaxTypes);
+        for (int i = 0; i < bannerMaxTypes; i++) bw.Write(0);
+        // >=289 claimableBanners: short count + count×ushort
+        bw.Write((short)0);
+
+        bw.Write(info.FastForwardTimeToDawn);   // >=128
+
+        // >=131 downed bosses
         bw.Write(info.DownedFishron);
         bw.Write(info.DownedMartians);
         bw.Write(info.DownedAncientCultist);
@@ -315,65 +336,89 @@ public static class WorldSaver
         bw.Write(info.DownedChristmasSantank);
         bw.Write(info.DownedChristmasTree);
 
+        // >=140 towers: 4 downed + 4 active + apocalypse = 9 bools
         bw.Write(info.DownedTowerSolar);
         bw.Write(info.DownedTowerVortex);
         bw.Write(info.DownedTowerNebula);
         bw.Write(info.DownedTowerStardust);
-        bw.Write(false); bw.Write(false); bw.Write(false); bw.Write(false); // LunarApocalypse + complete ×3
-        bw.Write(false);                    // tower stardust complete
+        bw.Write(false);                        // TowerActiveSolar
+        bw.Write(false);                        // TowerActiveVortex
+        bw.Write(false);                        // TowerActiveNebula
+        bw.Write(false);                        // TowerActiveStardust
+        bw.Write(false);                        // LunarApocalypseIsUp
 
-        bw.Write(info.BirthdayPartyManual);
-        bw.Write(false);                    // partyGenuine
-        bw.Write(0);                        // partyCooldown
-        bw.Write(0);                        // partyCelebratingNPCs count
+        // >=170 party
+        bw.Write(info.BirthdayPartyManual);     // tempPartyManual
+        bw.Write(false);                        // tempPartyGenuine
+        bw.Write(0);                            // tempPartyCooldown
+        bw.Write(0);                            // partyCelebratingNPCs count
 
+        // >=174 sandstorm
         bw.Write(info.SandstormHappening);
-        bw.Write(0);                        // sandstormTimeLeft
-        bw.Write(0.0f);                     // sandstormSeverity
+        bw.Write(0);                            // sandstormTimeLeft
+        bw.Write(0.0f);                         // sandstormSeverity
         bw.Write(info.SandstormIntendedSeverity);
 
-        bw.Write((byte)0);                  // savedBartender
-        bw.Write((byte)info.MoonPhase);     // redundant moonPhase byte
-        bw.Write((byte)0); bw.Write((byte)0); bw.Write((byte)0); // underground BG
-
-        bw.Write(info.CombatBookWasUsed);
-
-        bw.Write(0);                        // lanternNightCooldown
-        bw.Write(info.LanternNightManual);
-        bw.Write(false);                    // lanternNightGenuine
-        bw.Write(false);                    // lanternNightNextNightIsGenuine
-
-        // TreeTopsInfo.Save: int32(count) + count×int32(variations)
-        // 写 count=0 以匹配新世界的默认值（LoadHeader 只读 4 字节）
-        bw.Write(0); // count = 0, 无 variations 数据
-
+        // >=178 DD2Event.Load: savedBartender + 3 downed flags
+        bw.Write(false);                        // savedBartender
         bw.Write(info.DD2DownedT1);
         bw.Write(info.DD2DownedT2);
+        bw.Write(info.DD2DownedT3);
 
-        bw.Write(0); bw.Write(0); bw.Write(0); bw.Write(0); // extra tree BG × 4
+        // setBG(8..12): 5 bytes
+        bw.Write((byte)0);                      // >194 setBG(8)
+        bw.Write((byte)0);                      // >=215 setBG(9)
+        bw.Write((byte)0);                      // >195 setBG(10)
+        bw.Write((byte)0);                      //      setBG(11)
+        bw.Write((byte)0);                      //      setBG(12)
 
+        bw.Write(info.CombatBookWasUsed);       // >=204
+
+        // >=207 lanternNight
+        bw.Write(0);                            // lanternNightCooldown
+        bw.Write(false);                        // lanternNightGenuine
+        bw.Write(info.LanternNightManual);      // lanternNightManual
+        bw.Write(false);                        // lanternNightNextNightIsGenuine
+
+        // >=211 TreeTops.Load: int count + count×int variations
+        bw.Write(0);                            // count=0
+
+        // >=212
         bw.Write(info.ForceHalloweenForToday);
         bw.Write(info.ForceXMasForToday);
+
+        // >=216 SavedOreTiers: Copper/Iron/Silver/Gold
+        bw.Write((int)info.OreTierCopper);
+        bw.Write((int)info.OreTierIron);
+        bw.Write((int)info.OreTierSilver);
+        bw.Write((int)info.OreTierGold);
+
+        // >=217
         bw.Write(info.BoughtCat);
         bw.Write(info.BoughtDog);
         bw.Write(info.BoughtBunny);
 
+        // >=223
         bw.Write(info.DownedEmpressOfLight);
         bw.Write(info.DownedQueenSlime);
-        bw.Write(info.DownedDeerclops);
 
-        bw.Write(info.UnlockedSlimeBlueSpawn);
+        bw.Write(info.DownedDeerclops);         // >=240
+        bw.Write(info.UnlockedSlimeBlueSpawn);  // >=250
 
-        // unlocked NPC spawns × 9
-        bw.Write(false); bw.Write(false); bw.Write(false); // merchant/demo/partyGirl
-        bw.Write(false); bw.Write(info.UnlockedTruffleSpawn);
-        bw.Write(false); bw.Write(false); bw.Write(false); // armsDealer/nurse/princess
-        bw.Write(false); // extra
+        // >=251 unlocked NPC spawns × 8
+        bw.Write(false);                        // unlockedMerchantSpawn
+        bw.Write(false);                        // unlockedDemolitionistSpawn
+        bw.Write(false);                        // unlockedPartyGirlSpawn
+        bw.Write(false);                        // unlockedDyeTraderSpawn
+        bw.Write(info.UnlockedTruffleSpawn);
+        bw.Write(false);                        // unlockedArmsDealerSpawn
+        bw.Write(false);                        // unlockedNurseSpawn
+        bw.Write(false);                        // unlockedPrincessSpawn
 
-        bw.Write(info.CombatBookVolumeTwoWasUsed);
-        bw.Write(info.PeddlersSatchelWasUsed);
+        bw.Write(info.CombatBookVolumeTwoWasUsed); // >=259
+        bw.Write(info.PeddlersSatchelWasUsed);     // >=260
 
-        // slime variants × 7
+        // >=261 slime variants × 7
         bw.Write(info.UnlockedSlimeGreenSpawn);
         bw.Write(info.UnlockedSlimeOldSpawn);
         bw.Write(info.UnlockedSlimePurpleSpawn);
@@ -382,19 +427,29 @@ public static class WorldSaver
         bw.Write(info.UnlockedSlimeYellowSpawn);
         bw.Write(info.UnlockedSlimeCopperSpawn);
 
+        // >=264
         bw.Write(info.FastForwardTimeToDusk);
         bw.Write(info.MoondialCooldown);
 
-        bw.Write(false); bw.Write(false);   // forceHalloweenForever, forceXMasForever
-        bw.Write(info.VampireSeed);
-        bw.Write(info.InfectedSeed);
-        bw.Write(0); bw.Write(0);           // tempMeteorShowerCount, tempCoinRain
-        bw.Write(info.TeamBasedSpawnsSeed);
-        bw.Write(info.DualDungeonsSeed);
+        // >=287
+        bw.Write(false);                        // forceHalloweenForever
+        bw.Write(false);                        // forceXMasForever
 
-        // Manifest: 版本 319 >= 313，所以只写 string（不写 uint32）
-        // if (version >= 299 && version < 313) → write uint32 (我们不写)
-        // if (version >= 299) → write string
+        bw.Write(info.VampireSeed);             // >=288
+        bw.Write(info.InfectedSeed);            // >=296
+
+        // >=291
+        bw.Write(0);                            // tempMeteorShowerCount
+        bw.Write(0);                            // tempCoinRain
+
+        // >=297
+        bw.Write(info.TeamBasedSpawnsSeed);
+        // ExtraSpawnPointManager.Read: byte count + count×(short,short)
+        bw.Write((byte)0);                      // count=0
+
+        bw.Write(info.DualDungeonsSeed);        // >=304
+
+        // >=299 Manifest (version 319 >= 313, 只写 string)
         bw.Write("");
     }
 
@@ -481,9 +536,11 @@ public static class WorldSaver
     }
 
     // ── 空 sections ──
-    private static void WriteChests(BinaryWriter bw) { bw.Write((short)0); bw.Write((short)40); }
+    // version >= 294: 只写 short count，不写 maxItems
+    private static void WriteChests(BinaryWriter bw) { bw.Write((short)0); }
     private static void WriteSigns(BinaryWriter bw) => bw.Write((short)0);
-    private static void WriteNPCs(BinaryWriter bw) { bw.Write(false); bw.Write(false); }
+    // version >= 268: int ShimmeredTownNPCs count, then bool townNPC loop, bool pillarNPC loop
+    private static void WriteNPCs(BinaryWriter bw) { bw.Write(0); bw.Write(false); bw.Write(false); }
     private static void WriteBestiary(BinaryWriter bw) { bw.Write(0); bw.Write(0); bw.Write(0); }
     private static void WriteFooter(BinaryWriter bw, WorldInfo info)
     {
