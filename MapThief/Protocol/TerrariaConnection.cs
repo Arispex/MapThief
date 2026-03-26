@@ -27,11 +27,13 @@ public class TerrariaConnection : IAsyncDisposable
     }
 
     private string _playerName = "MapThief";
+    private string _uuid = Guid.NewGuid().ToString();
 
-    public async Task ConnectAndStealAsync(string host, int port, string? password, string playerName = "MapThief", CancellationToken ct = default)
+    public async Task ConnectAndStealAsync(string host, int port, string? password, string playerName = "MapThief", string? uuid = null, CancellationToken ct = default)
     {
         _playerName = playerName;
-        Logger.Info($"连接到 {host}:{port}（玩家名：{_playerName}）");
+        if (uuid != null) _uuid = uuid;
+        Logger.Info($"连接到 {host}:{port}（玩家名：{_playerName}，UUID：{_uuid}）");
         await _tcp.ConnectAsync(host, port, ct);
 
         var stream = _tcp.GetStream();
@@ -84,12 +86,12 @@ public class TerrariaConnection : IAsyncDisposable
             }
         }
 
-        // 3. 发送 ClientUUID
-        await _writer.WritePacketAsync(PacketTypes.ClientUUID,
-            bw => bw.Write(Guid.NewGuid().ToString()), ct);
-
-        // 4. 发送 PlayerInfo
+        // 3. 发送 PlayerInfo（必须在 ClientUUID 之前，否则 CaiBotLite 等插件会因 player.Name 为空而踢人）
         await SendPlayerInfoAsync(ct);
+
+        // 4. 发送 ClientUUID
+        await _writer.WritePacketAsync(PacketTypes.ClientUUID,
+            bw => bw.Write(_uuid), ct);
 
         // 5. 发送 PlayerHp (16)
         await _writer.WritePacketAsync(PacketTypes.PlayerHp, bw =>
