@@ -61,7 +61,7 @@ public class TerrariaConnection : IAsyncDisposable
             {
                 case PacketTypes.Disconnect:
                 {
-                    var reason = ReadString(payload);
+                    var reason = ReadNetworkText(payload);
                     throw new InvalidOperationException($"服务器断开连接：{reason}");
                 }
 
@@ -178,7 +178,7 @@ public class TerrariaConnection : IAsyncDisposable
         {
             var (type, payload) = await _reader!.ReadPacketAsync(ct);
             if (type == PacketTypes.Disconnect)
-                throw new InvalidOperationException($"服务器断开连接：{ReadString(payload)}");
+                throw new InvalidOperationException($"服务器断开连接：{ReadNetworkText(payload)}");
 
             if (type == PacketTypes.WorldInfo)
             {
@@ -430,7 +430,7 @@ public class TerrariaConnection : IAsyncDisposable
             switch (type)
             {
                 case PacketTypes.Disconnect:
-                    throw new InvalidOperationException($"服务器断开连接：{ReadString(payload)}");
+                    throw new InvalidOperationException($"服务器断开连接：{ReadNetworkText(payload)}");
 
                 case PacketTypes.TileSendSection:
                     try { DecodeTileSection(payload, tracker); }
@@ -731,12 +731,32 @@ public class TerrariaConnection : IAsyncDisposable
     //  工具方法
     // ────────────────────────────────────────────────────────────
 
-    private static string ReadString(byte[] payload)
+    /// <summary>
+    /// 读取 Terraria NetworkText 格式：byte mode + string text [+ substitutions]
+    /// mode: 0=Literal, 1=Formattable, 2=LocalizationKey
+    /// </summary>
+    private static string ReadNetworkText(byte[] payload)
     {
         if (payload.Length == 0) return "";
         using var ms = new MemoryStream(payload);
         using var br = new BinaryReader(ms);
-        try { return br.ReadString(); }
+        try
+        {
+            byte mode = br.ReadByte(); // 0=Literal, 1=Formattable, 2=LocalizationKey
+            string text = br.ReadString();
+            if (mode != 0 && ms.Position < ms.Length)
+            {
+                // 读取替换参数
+                byte count = br.ReadByte();
+                for (int i = 0; i < count && ms.Position < ms.Length; i++)
+                {
+                    br.ReadByte(); // sub mode
+                    string sub = br.ReadString();
+                    text = text.Replace($"{{{i}}}", sub);
+                }
+            }
+            return text;
+        }
         catch { return System.Text.Encoding.UTF8.GetString(payload); }
     }
 
