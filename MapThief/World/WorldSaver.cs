@@ -298,9 +298,8 @@ public static class WorldSaver
         bw.Write(0);     // invasionSizeStart
         bw.Write(0);     // cultistDelay
 
-        // NPC kill counts（不在 WorldInfo 包中，写 0）
-        bw.Write((short)580);
-        for (int i = 0; i < 580; i++) bw.Write(0);
+        // NPC kill counts（不在 WorldInfo 包中，写 0 条目最安全）
+        bw.Write((short)0);
 
         bw.Write(info.FastForwardTimeToDawn);
         bw.Write(info.DownedFishron);
@@ -341,8 +340,9 @@ public static class WorldSaver
         bw.Write(false);                    // lanternNightGenuine
         bw.Write(false);                    // lanternNightNextNightIsGenuine
 
-        // TreeTopsInfo
-        for (int i = 0; i < 13; i++) bw.Write(0);
+        // TreeTopsInfo.Save: int32(count) + count×int32(variations)
+        bw.Write(13); // count
+        for (int i = 0; i < 13; i++) bw.Write(0); // variations
 
         bw.Write(info.DD2DownedT1);
         bw.Write(info.DD2DownedT2);
