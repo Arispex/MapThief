@@ -38,10 +38,19 @@ public class WorldInfo
     public bool Crimson { get; set; }
 
     // 背景 ID（setBG 调用的结果，共 13 个）
+    // [0]=treeBG1 [1]=treeBG2 [2]=treeBG3 [3]=treeBG4 [4]=corruptBG [5]=jungleBG
+    // [6]=snowBG [7]=hallowBG [8]=crimsonBG [9]=desertBG [10]=oceanBG [11]=mushroomBG [12]=underworldBG
     public byte[] BackgroundStyles { get; set; } = new byte[13];
     public int IceBackStyle { get; set; }
     public int JungleBackStyle { get; set; }
     public int HellBackStyle { get; set; }
+
+    // tree/cave boundaries and styles（从 WorldInfo 网络包获取）
+    public int[] TreeX { get; set; } = new int[3];
+    public byte[] TreeStyle { get; set; } = new byte[4];
+    public int[] CaveBackX { get; set; } = new int[3];
+    public byte[] CaveBackStyle { get; set; } = new byte[4];
+    public byte[] TreeTopVariations { get; set; } = new byte[13];
 
     // 云背景
     public float CloudBGActive { get; set; }

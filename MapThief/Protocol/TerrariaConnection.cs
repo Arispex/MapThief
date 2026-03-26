@@ -231,13 +231,14 @@ public class TerrariaConnection : IAsyncDisposable
         info.WindSpeedTarget = br.ReadSingle();
         info.NumClouds       = br.ReadByte();
 
-        // tree top variations × 3 pairs (int32 + byte each)
-        for (int i = 0; i < 3; i++) { br.ReadInt32(); br.ReadByte(); }
+        // treeX[3] + treeStyle[4] + caveBackX[3] + caveBackStyle[4]
+        for (int i = 0; i < 3; i++) info.TreeX[i] = br.ReadInt32();
+        for (int i = 0; i < 4; i++) info.TreeStyle[i] = br.ReadByte();
+        for (int i = 0; i < 3; i++) info.CaveBackX[i] = br.ReadInt32();
+        for (int i = 0; i < 4; i++) info.CaveBackStyle[i] = br.ReadByte();
 
-        // TreeTopsInfo.SyncReceive — 读取 tree variation 数据（跳过）
-        // 实际上 SyncReceive 读取多个 int32，数量取决于内部实现
-        // 为安全起见，从 IL 分析：它在 maxRaining 之前
-        // 实际上 tree top 之后就是 maxRaining
+        // TreeTopsInfo.SyncReceive: 13 × byte
+        for (int i = 0; i < 13; i++) info.TreeTopVariations[i] = br.ReadByte();
 
         info.MaxRain = br.ReadSingle();
         info.Raining = info.MaxRain > 0;

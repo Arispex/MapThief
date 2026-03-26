@@ -241,10 +241,10 @@ public static class WorldSaver
         bw.Write((byte)info.MoonType);
 
         // treeX[3] + treeStyle[4] + caveBackX[3] + caveBackStyle[4] = 14 ints
-        bw.Write(0); bw.Write(0); bw.Write(0);              // treeX[0..2]
-        bw.Write(0); bw.Write(0); bw.Write(0); bw.Write(0); // treeStyle[0..3]
-        bw.Write(0); bw.Write(0); bw.Write(0);              // caveBackX[0..2]
-        bw.Write(0); bw.Write(0); bw.Write(0); bw.Write(0); // caveBackStyle[0..3]
+        for (int i = 0; i < 3; i++) bw.Write(info.TreeX[i]);
+        for (int i = 0; i < 4; i++) bw.Write((int)info.TreeStyle[i]);
+        for (int i = 0; i < 3; i++) bw.Write(info.CaveBackX[i]);
+        for (int i = 0; i < 4; i++) bw.Write((int)info.CaveBackStyle[i]);
 
         bw.Write(info.IceBackStyle);
         bw.Write(info.JungleBackStyle);
@@ -298,8 +298,15 @@ public static class WorldSaver
         bw.Write((int)info.OreTierMythril);
         bw.Write((int)info.OreTierAdamantite);
 
-        // setBG(0..7)
-        for (int i = 0; i < 8; i++) bw.Write((byte)0);
+        // setBG(0..7): treeBG1, corruptBG, jungleBG, snowBG, hallowBG, crimsonBG, desertBG, oceanBG
+        bw.Write(info.BackgroundStyles[0]);  // setBG(0) = treeBG1
+        bw.Write(info.BackgroundStyles[4]);  // setBG(1) = corruptBG
+        bw.Write(info.BackgroundStyles[5]);  // setBG(2) = jungleBG
+        bw.Write(info.BackgroundStyles[6]);  // setBG(3) = snowBG
+        bw.Write(info.BackgroundStyles[7]);  // setBG(4) = hallowBG
+        bw.Write(info.BackgroundStyles[8]);  // setBG(5) = crimsonBG
+        bw.Write(info.BackgroundStyles[9]);  // setBG(6) = desertBG
+        bw.Write(info.BackgroundStyles[10]); // setBG(7) = oceanBG
 
         bw.Write((int)info.CloudBGActive);
         bw.Write((short)info.NumClouds);
@@ -365,12 +372,12 @@ public static class WorldSaver
         bw.Write(info.DD2DownedT2);
         bw.Write(info.DD2DownedT3);
 
-        // setBG(8..12): 5 bytes
-        bw.Write((byte)0);                      // >194 setBG(8)
-        bw.Write((byte)0);                      // >=215 setBG(9)
-        bw.Write((byte)0);                      // >195 setBG(10)
-        bw.Write((byte)0);                      //      setBG(11)
-        bw.Write((byte)0);                      //      setBG(12)
+        // setBG(8..12): mushroomBG, underworldBG, treeBG2, treeBG3, treeBG4
+        bw.Write(info.BackgroundStyles[11]);     // >194 setBG(8) = mushroomBG
+        bw.Write(info.BackgroundStyles[12]);     // >=215 setBG(9) = underworldBG
+        bw.Write(info.BackgroundStyles[1]);      // >195 setBG(10) = treeBG2
+        bw.Write(info.BackgroundStyles[2]);      //      setBG(11) = treeBG3
+        bw.Write(info.BackgroundStyles[3]);      //      setBG(12) = treeBG4
 
         bw.Write(info.CombatBookWasUsed);       // >=204
 
@@ -380,8 +387,10 @@ public static class WorldSaver
         bw.Write(info.LanternNightManual);      // lanternNightManual
         bw.Write(false);                        // lanternNightNextNightIsGenuine
 
-        // >=211 TreeTops.Load: int count + count×int variations
-        bw.Write(0);                            // count=0
+        // >=211 TreeTops.Save: int count + count×int variations
+        bw.Write(info.TreeTopVariations.Length);
+        for (int i = 0; i < info.TreeTopVariations.Length; i++)
+            bw.Write((int)info.TreeTopVariations[i]);
 
         // >=212
         bw.Write(info.ForceHalloweenForToday);
