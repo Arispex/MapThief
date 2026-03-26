@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+
+# IDE
+.idea/
+.vs/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Trellis
+.trellis/.developer
+.trellis/.current-task
+
+# World files (binary, don't commit)
+*.wld
+
+# TShock server binary (too large)
+TShock-Beta-linux-arm64-Release/
