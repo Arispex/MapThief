@@ -232,3 +232,35 @@ MapThief 独立模式生成的 `myworld.wld` 在 TShock 服务端加载时报 `B
 ### Next Steps
 
 - None - task complete
+
+
+## Session 5: fix: CaiBotLite 白名单校验 + --uuid 选项
+
+**Date**: 2026-03-26
+**Task**: fix: CaiBotLite 白名单校验 + --uuid 选项
+
+### Summary
+
+分析 CaiBotLite 插件源码，发现 ClientUUID 包 hook 检查 player.Name 时 PlayerInfo 尚未发送。交换两者顺序修复被踢问题。同时添加 --uuid 选项支持自定义 ClientUUID。
+
+### Main Changes
+
+
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `2a50c90` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
