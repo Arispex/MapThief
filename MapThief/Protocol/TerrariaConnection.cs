@@ -266,13 +266,15 @@ public class TerrariaConnection : IAsyncDisposable
         info.SnowMoon          = (b2 & 0x80) != 0;
 
         // ── BitsByte3 ──
+        // bit 0 未使用，bit 1 起始
         byte b3 = br.ReadByte();
-        info.FastForwardTimeToDawn = (b3 & 0x01) != 0;
-        info.DownedSlimeKing      = (b3 & 0x02) != 0;
-        info.DownedQueenBee       = (b3 & 0x04) != 0;
-        info.DownedFishron        = (b3 & 0x08) != 0;
-        info.DownedMartians       = (b3 & 0x10) != 0;
-        info.DownedAncientCultist = (b3 & 0x20) != 0;
+        info.FastForwardTimeToDawn = (b3 & 0x02) != 0;
+        // bit 2 = slimeRain（临时状态，不写入 .wld）
+        info.DownedSlimeKing      = (b3 & 0x08) != 0;
+        info.DownedQueenBee       = (b3 & 0x10) != 0;
+        info.DownedFishron        = (b3 & 0x20) != 0;
+        info.DownedMartians       = (b3 & 0x40) != 0;
+        info.DownedAncientCultist = (b3 & 0x80) != 0;
 
         // ── BitsByte4 ──
         byte b4 = br.ReadByte();
