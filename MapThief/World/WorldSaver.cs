@@ -298,8 +298,10 @@ public static class WorldSaver
         bw.Write(0);     // invasionSizeStart
         bw.Write(0);     // cultistDelay
 
-        // NPC kill counts（不在 WorldInfo 包中，写 0 条目最安全）
-        bw.Write((short)0);
+        // NPC kill counts（NPCID.Count=293，必须写正确数量否则后续字段偏移）
+        const short npcIdCount = 293;
+        bw.Write(npcIdCount);
+        for (int i = 0; i < npcIdCount; i++) bw.Write(0);
 
         bw.Write(info.FastForwardTimeToDawn);
         bw.Write(info.DownedFishron);
