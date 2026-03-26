@@ -159,3 +159,76 @@
 ### Next Steps
 
 - None - task complete
+
+
+## Session 4: fix: standalone .wld BadSectionPointer
+
+**Date**: 2026-03-26
+**Task**: fix: standalone .wld BadSectionPointer
+
+### Summary
+
+(Add summary)
+
+### Main Changes
+
+## 问题
+
+MapThief 独立模式生成的 `myworld.wld` 在 TShock 服务端加载时报 `BadSectionPointer` 错误。
+根本原因是 `WriteWorldHeader` 及多个 section writer 的二进制格式与服务端 `mfwh_LoadHeader` / `mfwh_LoadWorld_Version2` 不匹配。
+
+## 方法
+
+通过反编译 OTAPI.dll（使用 ICSharpCode.Decompiler），逐字段对照以下方法：
+- `mfwh_LoadHeader` — WorldHeader 完整字段列表
+- `mfwh_SaveWorldHeader` — 写入顺序参考
+- `mfwh_LoadWorld_Version2` — section pointer 检查逻辑
+- `BannerSystem.Load/Save`, `DD2Event.Load/Save`, `TreeTops.Load/Save`, `ExtraSpawnPointManager.Read/Write` 等子方法
+
+## 修复内容
+
+### WorldHeader (Section 0) — 12 处修复
+| 问题 | 修复 |
+|------|------|
+| GameMode 后 bool 数量 13→9 | 移除 4 个多余 bool |
+| tree/cave 数组 13→14 ints | 补 1 个 int (treeX[3]+treeStyle[4]+caveBackX[3]+caveBackStyle[4]) |
+| BannerSystem 缺 claimableBanners | 添加 short(0) |
+| DD2Event 格式错误 | 改为 savedBartender+T1/T2/T3 |
+| 缺少 setBG(8..12) | 添加 5 bytes |
+| LanternNight genuine/manual 顺序反 | 修正 |
+| 缺少 Cu/Fe/Ag/Au ore tiers | 添加 4×int32 |
+| NPC spawns 多 1 个 | 从 9 改为 8 |
+| 缺少 ExtraSpawnPointManager | 添加 byte(0) |
+| 多余 "extra tree BG × 4" | 删除 |
+| DD2DownedT1/T2 位置错误 | 移入 DD2Event |
+| DD2DownedT3 缺失 | 包含在 DD2Event 中 |
+
+### Section Writers
+- **Chests**: 移除多余 short(40)（version >= 294）
+- **NPCs**: 添加 int(0) ShimmeredTownNPCs count（version >= 268）
+
+## 关键发现
+- Manifest 字符串在原始文件中占 ~9.5KB（世界生成 JSON），独立模式写空字符串合法
+- `NPCID.Count=697`，`BannerSystem.MaxBannerTypes=293`，两者不同
+- 所有本地 1-8.wld 和远端 9.wld 均为 version 319，GameMode 后均为 9 个 bool
+
+**修改文件**: `MapThief/World/WorldSaver.cs`
+
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `dc9c425` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
