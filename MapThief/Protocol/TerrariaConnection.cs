@@ -26,9 +26,12 @@ public class TerrariaConnection : IAsyncDisposable
         _tcp = new TcpClient { NoDelay = true };
     }
 
-    public async Task ConnectAndStealAsync(string host, int port, string? password, CancellationToken ct = default)
+    private string _playerName = "MapThief";
+
+    public async Task ConnectAndStealAsync(string host, int port, string? password, string playerName = "MapThief", CancellationToken ct = default)
     {
-        Logger.Info($"连接到 {host}:{port}");
+        _playerName = playerName;
+        Logger.Info($"连接到 {host}:{port}（玩家名：{_playerName}）");
         await _tcp.ConnectAsync(host, port, ct);
 
         var stream = _tcp.GetStream();
@@ -142,7 +145,7 @@ public class TerrariaConnection : IAsyncDisposable
             bw.Write((byte)1);           // voiceVariant (1-4)
             bw.Write(0.0f);              // voicePitchOffset
             bw.Write((byte)0);           // hair
-            bw.Write("MapThief");        // name
+            bw.Write(_playerName);        // name
             bw.Write((byte)0);           // hairDye
             bw.Write((ushort)0);         // hideVisibleAccessory (bit-packed, all visible)
             bw.Write((byte)0);           // hideMisc

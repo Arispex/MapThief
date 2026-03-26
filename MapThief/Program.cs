@@ -8,8 +8,8 @@ using MapThief.World;
 
 if (args.Length == 0)
 {
-    Console.Error.WriteLine("用法：MapThief <host> [port] [--password <密码>] [--output <输出.wld>]");
-    Console.Error.WriteLine("示例：MapThief 192.168.1.100 7777 --password mypass --output stolen.wld");
+    Console.Error.WriteLine("用法：MapThief <host> [port] [--password <密码>] [--output <输出.wld>] [--name <玩家名>]");
+    Console.Error.WriteLine("示例：MapThief 192.168.1.100 7777 --password mypass --output stolen.wld --name Steve");
     return 1;
 }
 
@@ -18,6 +18,7 @@ int port = 7777;
 string? password = null;
 string? outputPath = null;
 string? originalWld = null;
+string playerName = "MapThief";
 
 for (int i = 1; i < args.Length; i++)
 {
@@ -33,6 +34,10 @@ for (int i = 1; i < args.Length; i++)
     {
         originalWld = args[++i];
     }
+    else if ((args[i] == "--name" || args[i] == "-n") && i + 1 < args.Length)
+    {
+        playerName = args[++i];
+    }
     else if (int.TryParse(args[i], out int p))
     {
         port = p;
@@ -43,7 +48,7 @@ await using var client = new TerrariaConnection();
 
 try
 {
-    await client.ConnectAndStealAsync(host, port, password);
+    await client.ConnectAndStealAsync(host, port, password, playerName);
 
     var worldInfo = client.WorldInfo!;
     var tiles = client.Tiles!;
