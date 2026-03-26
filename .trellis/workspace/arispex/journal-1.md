@@ -127,3 +127,35 @@
 ### Next Steps
 
 - None - task complete
+
+
+## Session 3: 修复特殊种子地图兼容性
+
+**Date**: 2026-03-26
+**Task**: 修复特殊种子地图兼容性
+
+### Summary
+
+修复 Manifest 字段多写 uint32 导致特殊种子地图无法加载的问题（版本 319>=313 时 LoadHeader 跳过 uint32，但我们写了它）
+
+### Main Changes
+
+
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `edfc47e` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
