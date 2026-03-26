@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 5
+- **Total Sessions**: 6
 - **Last Active**: 2026-03-26
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~266 | Active |
+| `journal-1.md` | ~337 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits |
 |---|------|-------|---------|
+| 6 | 2026-03-26 | fix: WorldInfo 解析修复与 header 数据同步 | `4ef6285`, `42a5241` |
 | 5 | 2026-03-26 | fix: CaiBotLite 白名单校验 + --uuid 选项 | `2a50c90` |
 | 4 | 2026-03-26 | fix: standalone .wld BadSectionPointer | `dc9c425` |
 | 3 | 2026-03-26 | 修复特殊种子地图兼容性 | `edfc47e` |

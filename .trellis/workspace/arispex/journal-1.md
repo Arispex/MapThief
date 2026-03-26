@@ -264,3 +264,74 @@ MapThief 独立模式生成的 `myworld.wld` 在 TShock 服务端加载时报 `B
 ### Next Steps
 
 - None - task complete
+
+
+## Session 6: fix: WorldInfo 解析修复与 header 数据同步
+
+**Date**: 2026-03-26
+**Task**: fix: WorldInfo 解析修复与 header 数据同步
+
+### Summary
+
+(Add summary)
+
+### Main Changes
+
+## 修复内容
+
+### 1. WorldInfo 网络包解析偏移修复 (4ef6285)
+
+ParseWorldInfo 在 `numClouds` 后只读了 15 bytes（3 × (int32+byte)），
+实际应读 45 bytes：
+- treeX[3] × int32
+- treeStyle[4] × byte
+- caveBackX[3] × int32
+- caveBackStyle[4] × byte
+- TreeTopVariations[13] × byte
+
+**导致后续所有 BitsByte 标志位偏移 30 bytes，downed boss 等状态全部解析错误。**
+
+### 2. WriteWorldHeader 使用真实服务端数据 (4ef6285)
+
+| 字段 | 之前 | 现在 |
+|------|------|------|
+| treeX/treeStyle/caveBackX/caveBackStyle | 全 0 | 服务端真实值 |
+| setBG(0..12) | 全 0 | 13 个 BackgroundStyles |
+| TreeTops variations | count=0 | 13 个真实 variation |
+
+### 3. BitsByte3 位掩码修复 (42a5241)
+
+bit 0 未使用，但之前从 bit 0 开始读取，导致 6 个字段偏移：
+FastForwardTimeToDawn、DownedSlimeKing、DownedQueenBee、
+DownedFishron、DownedMartians、DownedAncientCultist
+
+### 剩余未同步字段
+
+所有能从 WorldInfo 网络包获取的数据已全部同步。
+剩余硬编码字段（seed、dungeonX/Y、savedNPC 状态、BannerSystem、Manifest 等）
+均为服务端内部状态，WorldInfo 包不包含，只能通过 `--original` 模式获取。
+
+**修改文件**:
+- `MapThief/World/WorldInfo.cs`
+- `MapThief/Protocol/TerrariaConnection.cs`
+- `MapThief/World/WorldSaver.cs`
+
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `4ef6285` | (see git log) |
+| `42a5241` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
