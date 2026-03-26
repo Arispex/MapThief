@@ -73,3 +73,57 @@
 ### Next Steps
 
 - None - task complete
+
+
+## Session 2: 独立生成 + 完整解析 + 功能完善
+
+**Date**: 2026-03-26
+**Task**: 独立生成 + 完整解析 + 功能完善
+
+### Summary
+
+(Add summary)
+
+### Main Changes
+
+## 完成内容
+
+| Commit | 说明 |
+|--------|------|
+| `ebfa46e` | 独立 .wld 生成 + 完整 WorldInfo 解析（12 个 BitsByte，~95% 字段） |
+| `281af5a` | `--name` 参数自定义玩家名称 |
+| `5449ea3` | 修复 Disconnect 原因显示（NetworkText 格式解析） |
+
+## 关键改动
+
+1. **独立生成模式**：不再依赖 `--original` 参数，WorldHeader 从 WorldInfo 包独立生成
+2. **完整 WorldInfo 解析**：12 个 BitsByte flag 字段全部解析（boss/种子/事件/NPC/矿石等）
+3. **liquidType 修复**：独立字段存储，不再与 Color 属性 bit 重叠（修复 IndexOutOfRange）
+4. **NetworkText 解析**：Disconnect 包使用 NetworkText 格式（mode byte + string），不是普通 string
+
+## 当前项目状态
+
+- 5 个 commit，代码完整可用
+- 连接、握手、section 接收、tile 解码、.wld 生成全链路通过
+- 本地服务端测试通过（1.wld、2.wld）
+
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `ebfa46e` | (see git log) |
+| `281af5a` | (see git log) |
+| `5449ea3` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
