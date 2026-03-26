@@ -389,8 +389,9 @@ public static class WorldSaver
         bw.Write(info.TeamBasedSpawnsSeed);
         bw.Write(info.DualDungeonsSeed);
 
-        // Manifest (>=299+313)
-        bw.Write((uint)0);
+        // Manifest: 版本 319 >= 313，所以只写 string（不写 uint32）
+        // if (version >= 299 && version < 313) → write uint32 (我们不写)
+        // if (version >= 299) → write string
         bw.Write("");
     }
 
