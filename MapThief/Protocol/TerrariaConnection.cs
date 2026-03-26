@@ -198,13 +198,13 @@ public class TerrariaConnection : IAsyncDisposable
         using var ms = new MemoryStream(payload);
         using var br = new BinaryReader(ms);
 
-        var info = new WorldInfo();
+        var info = new WorldInfo { RawPacketBytes = payload };
 
-        info.Time        = br.ReadInt32();             // int32 → double
-        byte flags       = br.ReadByte();               // BitsByte
-        info.DayTime     = (flags & 0x01) != 0;
-        info.BloodMoon   = (flags & 0x02) != 0;
-        info.Eclipse     = (flags & 0x04) != 0;
+        info.Time        = br.ReadInt32();
+        byte flags0      = br.ReadByte();
+        info.DayTime     = (flags0 & 0x01) != 0;
+        info.BloodMoon   = (flags0 & 0x02) != 0;
+        info.Eclipse     = (flags0 & 0x04) != 0;
         info.MoonPhase   = br.ReadByte();
         info.MaxTilesX   = br.ReadInt16();
         info.MaxTilesY   = br.ReadInt16();
@@ -219,39 +219,149 @@ public class TerrariaConnection : IAsyncDisposable
         info.WorldGeneratorVersion = br.ReadUInt64();
         info.MoonType    = br.ReadByte();
 
-        // setBG × 13（背景 ID）
-        for (int i = 0; i < 13; i++)
-            info.BackgroundStyles[i] = br.ReadByte();
-
+        for (int i = 0; i < 13; i++) info.BackgroundStyles[i] = br.ReadByte();
         info.IceBackStyle    = br.ReadByte();
         info.JungleBackStyle = br.ReadByte();
         info.HellBackStyle   = br.ReadByte();
         info.WindSpeedTarget = br.ReadSingle();
         info.NumClouds       = br.ReadByte();
 
-        // ore tiers × 3（不需要保存）
+        // tree top variations × 3 pairs (int32 + byte each)
         for (int i = 0; i < 3; i++) { br.ReadInt32(); br.ReadByte(); }
 
-        info.MaxRain         = br.ReadSingle();
+        // TreeTopsInfo.SyncReceive — 读取 tree variation 数据（跳过）
+        // 实际上 SyncReceive 读取多个 int32，数量取决于内部实现
+        // 为安全起见，从 IL 分析：它在 maxRaining 之前
+        // 实际上 tree top 之后就是 maxRaining
 
-        // flags1 (BitsByte): raining, shadowOrbSmashed, downedBoss1, downedBoss2, downedBoss3, hardMode, downedClown, serverSideCharacter
-        byte f1 = br.ReadByte();
-        info.Raining           = (f1 & 0x01) != 0;
-        info.ShadowOrbSmashed  = (f1 & 0x02) != 0;
-        info.DownedBoss1       = (f1 & 0x04) != 0;
-        info.DownedBoss2       = (f1 & 0x08) != 0;
-        info.DownedBoss3       = (f1 & 0x10) != 0;
-        info.HardMode          = (f1 & 0x20) != 0;
-        // downedClown = 0x40
-        info.ServerSideCharacter = (f1 & 0x80) != 0;
+        info.MaxRain = br.ReadSingle();
+        info.Raining = info.MaxRain > 0;
 
-        // 其余世界标志（不再深度解析，仅跳过足够字节使连接正常）
-        // flags2: downedPlantBoss, downedMechBoss×3, downedMechBossAny, cloudBGActive (float), crimson, pumpkinMoon, snowMoon
-        byte f2 = br.ReadByte();
-        info.Crimson = (f2 & 0x20) != 0;
-        info.CloudBGActive = br.ReadSingle();
+        // ── BitsByte1 ──
+        byte b1 = br.ReadByte();
+        info.ShadowOrbSmashed  = (b1 & 0x01) != 0;
+        info.DownedBoss1       = (b1 & 0x02) != 0;
+        info.DownedBoss2       = (b1 & 0x04) != 0;
+        info.DownedBoss3       = (b1 & 0x08) != 0;
+        info.HardMode          = (b1 & 0x10) != 0;
+        info.DownedClown       = (b1 & 0x20) != 0;
+        info.ServerSideChar    = (b1 & 0x40) != 0;
+        info.DownedPlantBoss   = (b1 & 0x80) != 0;
 
-        // 剩余字段不再解析（对生成 .wld 文件非必须）
+        // ── BitsByte2 ──
+        byte b2 = br.ReadByte();
+        info.DownedMechBoss1   = (b2 & 0x01) != 0;
+        info.DownedMechBoss2   = (b2 & 0x02) != 0;
+        info.DownedMechBoss3   = (b2 & 0x04) != 0;
+        info.DownedMechBossAny = (b2 & 0x08) != 0;
+        info.CloudBGActive     = (b2 & 0x10) != 0 ? 1.0f : 0.0f;
+        info.Crimson           = (b2 & 0x20) != 0;
+        info.PumpkinMoon       = (b2 & 0x40) != 0;
+        info.SnowMoon          = (b2 & 0x80) != 0;
+
+        // ── BitsByte3 ──
+        byte b3 = br.ReadByte();
+        info.FastForwardTimeToDawn = (b3 & 0x01) != 0;
+        info.DownedSlimeKing      = (b3 & 0x02) != 0;
+        info.DownedQueenBee       = (b3 & 0x04) != 0;
+        info.DownedFishron        = (b3 & 0x08) != 0;
+        info.DownedMartians       = (b3 & 0x10) != 0;
+        info.DownedAncientCultist = (b3 & 0x20) != 0;
+
+        // ── BitsByte4 ──
+        byte b4 = br.ReadByte();
+        info.DownedMoonlord          = (b4 & 0x01) != 0;
+        info.DownedHalloweenKing     = (b4 & 0x02) != 0;
+        info.DownedHalloweenTree     = (b4 & 0x04) != 0;
+        info.DownedChristmasIceQueen = (b4 & 0x08) != 0;
+        info.DownedChristmasSantank  = (b4 & 0x10) != 0;
+        info.DownedChristmasTree     = (b4 & 0x20) != 0;
+        info.DownedGolemBoss         = (b4 & 0x40) != 0;
+        info.BirthdayPartyManual     = (b4 & 0x80) != 0;
+
+        // ── BitsByte5 ──
+        byte b5 = br.ReadByte();
+        info.DownedPirates       = (b5 & 0x01) != 0;
+        info.DownedFrost         = (b5 & 0x02) != 0;
+        info.DownedGoblins       = (b5 & 0x04) != 0;
+        info.SandstormHappening  = (b5 & 0x08) != 0;
+        info.DD2Ongoing          = (b5 & 0x10) != 0;
+        info.DD2DownedT1         = (b5 & 0x20) != 0;
+        info.DD2DownedT2         = (b5 & 0x40) != 0;
+        info.DD2DownedT3         = (b5 & 0x80) != 0;
+
+        // ── BitsByte6 ──
+        byte b6 = br.ReadByte();
+        info.CombatBookWasUsed     = (b6 & 0x01) != 0;
+        info.LanternNightManual    = (b6 & 0x02) != 0;
+        info.DownedTowerSolar      = (b6 & 0x04) != 0;
+        info.DownedTowerVortex     = (b6 & 0x08) != 0;
+        info.DownedTowerNebula     = (b6 & 0x10) != 0;
+        info.DownedTowerStardust   = (b6 & 0x20) != 0;
+        info.ForceHalloweenForToday = (b6 & 0x40) != 0;
+        info.ForceXMasForToday     = (b6 & 0x80) != 0;
+
+        // ── BitsByte7 ──
+        byte b7 = br.ReadByte();
+        info.BoughtCat           = (b7 & 0x01) != 0;
+        info.BoughtDog           = (b7 & 0x02) != 0;
+        info.BoughtBunny         = (b7 & 0x04) != 0;
+        info.FreeCake            = (b7 & 0x08) != 0;
+        info.DrunkWorld          = (b7 & 0x10) != 0;
+        info.DownedEmpressOfLight = (b7 & 0x20) != 0;
+        info.DownedQueenSlime    = (b7 & 0x40) != 0;
+        info.GetGoodWorld        = (b7 & 0x80) != 0;
+
+        // ── BitsByte8 ──
+        byte b8 = br.ReadByte();
+        info.TenthAnniversaryWorld      = (b8 & 0x01) != 0;
+        info.DontStarveWorld            = (b8 & 0x02) != 0;
+        info.DownedDeerclops            = (b8 & 0x04) != 0;
+        info.NotTheBeesWorld            = (b8 & 0x08) != 0;
+        info.RemixWorld                 = (b8 & 0x10) != 0;
+        info.UnlockedSlimeBlueSpawn     = (b8 & 0x20) != 0;
+        info.CombatBookVolumeTwoWasUsed = (b8 & 0x40) != 0;
+        info.PeddlersSatchelWasUsed     = (b8 & 0x80) != 0;
+
+        // ── BitsByte9 ──
+        byte b9 = br.ReadByte();
+        info.UnlockedSlimeGreenSpawn   = (b9 & 0x01) != 0;
+        info.UnlockedSlimeOldSpawn     = (b9 & 0x02) != 0;
+        info.UnlockedSlimePurpleSpawn  = (b9 & 0x04) != 0;
+        info.UnlockedSlimeRainbowSpawn = (b9 & 0x08) != 0;
+        info.UnlockedSlimeRedSpawn     = (b9 & 0x10) != 0;
+        info.UnlockedSlimeYellowSpawn  = (b9 & 0x20) != 0;
+        info.UnlockedSlimeCopperSpawn  = (b9 & 0x40) != 0;
+        info.FastForwardTimeToDusk     = (b9 & 0x80) != 0;
+
+        // ── BitsByte10 ──
+        byte b10 = br.ReadByte();
+        info.NoTrapsWorld          = (b10 & 0x01) != 0;
+        info.ZenithWorld           = (b10 & 0x02) != 0;
+        info.UnlockedTruffleSpawn  = (b10 & 0x04) != 0;
+        info.VampireSeed           = (b10 & 0x08) != 0;
+        info.InfectedSeed          = (b10 & 0x10) != 0;
+        info.TeamBasedSpawnsSeed   = (b10 & 0x20) != 0;
+        info.SkyblockWorld         = (b10 & 0x40) != 0;
+        info.DualDungeonsSeed      = (b10 & 0x80) != 0;
+
+        // ── BitsByte11 (Skyblock.lowTiles) ──
+        br.ReadByte(); // skyblock flags (不需要存储)
+
+        // ── 剩余标量字段 ──
+        info.SundialCooldown  = br.ReadByte();
+        info.MoondialCooldown = br.ReadByte();
+        info.OreTierCopper    = br.ReadInt16();
+        info.OreTierIron      = br.ReadInt16();
+        info.OreTierSilver    = br.ReadInt16();
+        info.OreTierGold      = br.ReadInt16();
+        info.OreTierCobalt    = br.ReadInt16();
+        info.OreTierMythril   = br.ReadInt16();
+        info.OreTierAdamantite = br.ReadInt16();
+        info.InvasionType     = br.ReadSByte();
+        br.ReadUInt64(); // LobbyId（不需要）
+        info.SandstormIntendedSeverity = br.ReadSingle();
+
         return info;
     }
 

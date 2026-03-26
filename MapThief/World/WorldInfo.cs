@@ -46,11 +46,116 @@ public class WorldInfo
     // 云背景
     public float CloudBGActive { get; set; }
 
-    // 所有 boss/事件状态（从 WorldInfo 包解析）
+    // ── BitsByte1 (从 WorldInfo 包第一个 flag byte) ──
     public bool ShadowOrbSmashed { get; set; }
     public bool DownedBoss1 { get; set; }
     public bool DownedBoss2 { get; set; }
     public bool DownedBoss3 { get; set; }
+    public bool DownedClown { get; set; }
+    public bool ServerSideChar { get; set; }
+    public bool DownedPlantBoss { get; set; }
+
+    // ── BitsByte2 ──
+    public bool DownedMechBoss1 { get; set; }
+    public bool DownedMechBoss2 { get; set; }
+    public bool DownedMechBoss3 { get; set; }
+    public bool DownedMechBossAny { get; set; }
+    public bool PumpkinMoon { get; set; }
+    public bool SnowMoon { get; set; }
+
+    // ── BitsByte3 ──
+    public bool FastForwardTimeToDawn { get; set; }
+    public bool DownedSlimeKing { get; set; }
+    public bool DownedQueenBee { get; set; }
+    public bool DownedFishron { get; set; }
+    public bool DownedMartians { get; set; }
+    public bool DownedAncientCultist { get; set; }
+
+    // ── BitsByte4 ──
+    public bool DownedMoonlord { get; set; }
+    public bool DownedHalloweenKing { get; set; }
+    public bool DownedHalloweenTree { get; set; }
+    public bool DownedChristmasIceQueen { get; set; }
+    public bool DownedChristmasSantank { get; set; }
+    public bool DownedChristmasTree { get; set; }
+    public bool DownedGolemBoss { get; set; }
+    public bool BirthdayPartyManual { get; set; }
+
+    // ── BitsByte5 ──
+    public bool DownedPirates { get; set; }
+    public bool DownedFrost { get; set; }
+    public bool DownedGoblins { get; set; }
+    public bool SandstormHappening { get; set; }
+    public bool DD2Ongoing { get; set; }
+    public bool DD2DownedT1 { get; set; }
+    public bool DD2DownedT2 { get; set; }
+    public bool DD2DownedT3 { get; set; }
+
+    // ── BitsByte6 ──
+    public bool CombatBookWasUsed { get; set; }
+    public bool LanternNightManual { get; set; }
+    public bool DownedTowerSolar { get; set; }
+    public bool DownedTowerVortex { get; set; }
+    public bool DownedTowerNebula { get; set; }
+    public bool DownedTowerStardust { get; set; }
+    public bool ForceHalloweenForToday { get; set; }
+    public bool ForceXMasForToday { get; set; }
+
+    // ── BitsByte7 ──
+    public bool BoughtCat { get; set; }
+    public bool BoughtDog { get; set; }
+    public bool BoughtBunny { get; set; }
+    public bool FreeCake { get; set; }
+    public bool DrunkWorld { get; set; }
+    public bool DownedEmpressOfLight { get; set; }
+    public bool DownedQueenSlime { get; set; }
+    public bool GetGoodWorld { get; set; }
+
+    // ── BitsByte8 ──
+    public bool TenthAnniversaryWorld { get; set; }
+    public bool DontStarveWorld { get; set; }
+    public bool DownedDeerclops { get; set; }
+    public bool NotTheBeesWorld { get; set; }
+    public bool RemixWorld { get; set; }
+    public bool UnlockedSlimeBlueSpawn { get; set; }
+    public bool CombatBookVolumeTwoWasUsed { get; set; }
+    public bool PeddlersSatchelWasUsed { get; set; }
+
+    // ── BitsByte9 (slime spawns + fastForwardDusk) ──
+    public bool UnlockedSlimeGreenSpawn { get; set; }
+    public bool UnlockedSlimeOldSpawn { get; set; }
+    public bool UnlockedSlimePurpleSpawn { get; set; }
+    public bool UnlockedSlimeRainbowSpawn { get; set; }
+    public bool UnlockedSlimeRedSpawn { get; set; }
+    public bool UnlockedSlimeYellowSpawn { get; set; }
+    public bool UnlockedSlimeCopperSpawn { get; set; }
+    public bool FastForwardTimeToDusk { get; set; }
+
+    // ── BitsByte10 ──
+    public bool NoTrapsWorld { get; set; }
+    public bool ZenithWorld { get; set; }
+    public bool UnlockedTruffleSpawn { get; set; }
+    public bool VampireSeed { get; set; }
+    public bool InfectedSeed { get; set; }
+    public bool TeamBasedSpawnsSeed { get; set; }
+    public bool SkyblockWorld { get; set; }
+    public bool DualDungeonsSeed { get; set; }
+
+    // ── 其他 ──
+    public byte SundialCooldown { get; set; }
+    public byte MoondialCooldown { get; set; }
+    public short OreTierCopper { get; set; }
+    public short OreTierIron { get; set; }
+    public short OreTierSilver { get; set; }
+    public short OreTierGold { get; set; }
+    public short OreTierCobalt { get; set; }
+    public short OreTierMythril { get; set; }
+    public short OreTierAdamantite { get; set; }
+    public sbyte InvasionType { get; set; }
+    public float SandstormIntendedSeverity { get; set; }
+
+    // 原始 WorldInfo 包字节
+    public byte[] RawPacketBytes { get; set; } = Array.Empty<byte>();
 
     // Section 尺寸常量（来自逆向分析）
     public const int SectionWidth = 200;
