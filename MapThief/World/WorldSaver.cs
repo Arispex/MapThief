@@ -344,8 +344,8 @@ public static class WorldSaver
         bw.Write(false);                    // lanternNightNextNightIsGenuine
 
         // TreeTopsInfo.Save: int32(count) + count×int32(variations)
-        bw.Write(13); // count
-        for (int i = 0; i < 13; i++) bw.Write(0); // variations
+        // 写 count=0 以匹配新世界的默认值（LoadHeader 只读 4 字节）
+        bw.Write(0); // count = 0, 无 variations 数据
 
         bw.Write(info.DD2DownedT1);
         bw.Write(info.DD2DownedT2);
